@@ -257,8 +257,19 @@ svg { display: block; flex: none; }
 .contact :focus-visible { outline-color: #d8eadb; }
 .site-footer { background: var(--white); padding-block: 1.65rem; }
 .footer-main { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-.footer-main p, .footer-note { color: var(--muted); font-size: .875rem; }
+.footer-main p, .footer-note, .footer-bitcoin { color: var(--muted); font-size: .875rem; }
 .footer-note { margin-top: 1.15rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.footer-bitcoin { margin-top: .6rem; }
+.footer-bitcoin a { white-space: nowrap; }
+.bitcoin-icon {
+  display: inline-block;
+  margin-inline-start: .24em;
+  padding: 2px;
+  vertical-align: -.2em;
+  border-radius: 50%;
+  background: #bb5d08;
+  color: white;
+}
 
 @media (max-width: 900px) {
   .hero-grid { grid-template-columns: 1.1fr 1fr; gap: 1.25rem; }
