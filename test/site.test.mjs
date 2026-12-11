@@ -29,7 +29,11 @@ test('all public pages contain static content and route-specific search and shar
     assert.ok(html.includes('href="#contact"'))
     assert.ok(html.includes(`<link rel="canonical" href="${canonical}"`))
     assert.ok(html.includes(`href="${path}" aria-current="page"`))
-    assert.doesNotMatch(html, /<script(?! type="application\/ld\+json">)|page-(?:head|body)/)
+    const scripts = [...html.matchAll(/<script[^>]*>/g)].map(match => match[0])
+    assert.equal(scripts.length, 2)
+    assert.equal(scripts[0], '<script type="application/ld+json">')
+    assert.match(scripts[1], /^<script type="module" crossorigin src="\/assets\/index-[\w-]+\.js">$/)
+    assert.doesNotMatch(html, /page-(?:head|body)/)
     const title = html.match(/<title>(.*?)<\/title>/)[1]
     const description = meta(html, 'name', 'description')
     assert.equal(meta(html, 'property', 'og:title'), title)
@@ -111,7 +115,9 @@ test('contact links and structured data use the public inbox', async () => {
     const html = await htmlFor(path)
     assert.ok(html.includes('id="contact"'))
     assert.ok(html.includes('href="mailto:' + email + '"'))
-    assert.ok(html.includes('<span>' + email + '</span>'))
+    assert.ok(html.includes('<span id="contact-email">' + email + '</span>'))
+    assert.match(html, /<button[^>]+id="copy-email"[^>]+hidden="">Copy<\/button>/)
+    assert.match(html, /id="copy-status" role="status"/)
     assert.equal(jsonLd(html)['@graph'].find(node => node['@type'] === 'Person').email, email)
   }
 })

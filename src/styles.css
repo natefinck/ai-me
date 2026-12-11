@@ -250,10 +250,25 @@ svg { display: block; flex: none; }
 .contact h2 { margin: .5rem 0 .75rem; }
 .contact p:not(.eyebrow) { max-width: 36rem; color: #dfebe1; }
 .contact .eyebrow { color: #d2e7d8; }
-.contact-action { justify-self: end; display: grid; justify-items: start; gap: .6rem; min-width: 0; overflow-wrap: anywhere; }
-.contact-action .button { background: var(--white); color: var(--dark); }
-.contact-action .button:hover { background: #e3eee3; }
-.contact-action span { font-size: .93rem; }
+.contact-action { justify-self: end; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.contact-email-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.contact-email-link { min-width: 0; max-width: 100%; padding-inline: .85rem; background: var(--white); color: var(--dark); }
+.contact-email-link:hover { background: #e3eee3; }
+.copy-button {
+  min-height: 2.85rem;
+  padding-inline: .75rem;
+  border: 1px solid #8bab9d;
+  border-radius: .5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+.copy-button:hover { background: #2e6458; border-color: #d2e7d8; }
+.copy-status { max-width: 18rem; font-size: .875rem; }
+.copy-status:not(:empty) { margin-top: .35rem; }
 .contact :focus-visible { outline-color: #d8eadb; }
 .site-footer { background: var(--white); padding-block: 1.65rem; }
 .footer-main { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }

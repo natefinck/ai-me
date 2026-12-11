@@ -1,6 +1,6 @@
 # Nate Finck AI Consulting
 
-A static, light-mode consulting site for `https://ai.natefinck.com`. React and TypeScript render the pages at build time through Vite. Cloudflare Workers Static Assets serves the result directly, with no browser JavaScript, backend, analytics, or third-party requests.
+A static, light-mode consulting site for `https://ai.natefinck.com`. React and TypeScript render the pages at build time through Vite. Cloudflare Workers Static Assets serves the result directly. A small browser script powers the copy email button. The address and email link are available without JavaScript.
 
 ## Local development
 

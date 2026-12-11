@@ -48,5 +48,5 @@ function devPages(): Plugin {
 export default defineConfig(({ isSsrBuild }) => ({
   appType: 'mpa',
   plugins: [react(), devPages()],
-  build: { copyPublicDir: !isSsrBuild },
+  build: { copyPublicDir: !isSsrBuild, modulePreload: { polyfill: false } },
 }))

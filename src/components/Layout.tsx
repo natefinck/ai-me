@@ -25,8 +25,14 @@ export function Contact() {
         <p>Not sure where to start with AI? Tell me a little about your business and what you’d like to improve. We’ll figure out what’s possible.</p>
       </div>
       <div className="contact-action">
-        <a className="button button-primary" href={'mailto:' + contactEmail}><Icon name="mail" /> Email Nate</a>
-        <span>{contactEmail}</span>
+        <div className="contact-email-row">
+          <a className="button contact-email-link" href={'mailto:' + contactEmail}>
+            <Icon name="mail" />
+            <span id="contact-email">{contactEmail}</span>
+          </a>
+          <button className="copy-button" id="copy-email" type="button" aria-label="Copy email address" hidden>Copy</button>
+        </div>
+        <p className="copy-status" id="copy-status" role="status" />
       </div>
     </div>
   </section>
