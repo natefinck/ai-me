@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.prerender/
+.wrangler/
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
