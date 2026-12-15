@@ -1,59 +1,15 @@
-import type { ComponentType } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { Layout } from './components/Layout'
-import { questions, services, solutions } from './content'
-import { About } from './pages/About'
+import { caseStudies, questions, services } from './content'
 import { Home } from './pages/Home'
-import { Services } from './pages/Services'
-import { Solutions } from './pages/Solutions'
 import { allowAiTraining, contactEmail, name, siteName, url } from './settings'
 
-type Page = {
-  path: '/' | `/${string}/`
-  title: string
-  description: string
-  component: ComponentType
-  label?: string
-  type?: 'FAQPage' | 'CollectionPage' | 'ProfilePage'
-}
-
-export const pages: readonly Page[] = [
-  {
-    path: '/',
-    title: 'Nebraska AI Consulting for Small Businesses | Nate Finck',
-    description: 'I help small businesses in Omaha, across Nebraska, and remotely with practical AI consulting, workflow automation, and custom software.',
-    component: Home,
-  },
-  {
-    path: '/services/',
-    title: 'Small Business AI Automation & Consulting Services | Nate Finck',
-    description: 'Explore AI workflow automation, lead generation, custom AI apps, dashboards, assistants, and hands-on training for small businesses.',
-    component: Services,
-    label: 'Services',
-    type: 'FAQPage',
-  },
-  {
-    path: '/solutions/',
-    title: 'Real-World AI Applications for Small Businesses | Nate Finck',
-    description: 'See practical AI workflows for Shopify analytics, wholesale outreach, and commercial lead generation, with examples of how each works.',
-    component: Solutions,
-    label: 'Real-World Applications',
-    type: 'CollectionPage',
-  },
-  {
-    path: '/about/',
-    title: 'About Nate Finck | Nebraska Software Engineer & AI Consultant',
-    description: 'Meet Nate Finck, a Nebraska-based software engineer, AI consultant, and small business owner. Learn how I approach implementation, privacy, and support.',
-    component: About,
-    label: 'About',
-    type: 'ProfilePage',
-  },
-]
-
+const title = 'Nebraska AI Consulting & Automation for Small Businesses | Nate Finck'
+const description = 'I help small businesses in Omaha, across Nebraska, and remotely find customers, save time, and grow with practical AI, automation, and custom software. Request a free sample.'
 const homeUrl = url('/')
-const personId = url('/about/#nate-finck')
-const siteId = homeUrl + '#website'
-const primaryServiceId = homeUrl + '#ai-consulting'
+const personId = url('/#about')
+const siteId = url('/#website')
+const primaryServiceId = url('/#services')
 const provider = { '@id': personId }
 const areaServed = [
   { '@type': 'State', name: 'Nebraska' },
@@ -62,17 +18,16 @@ const areaServed = [
 const availableChannel = {
   '@type': 'ServiceChannel',
   name: 'Remote AI consulting',
-  serviceUrl: homeUrl + '#contact',
+  serviceUrl: url('/#contact'),
 }
 
-function structuredData(page: Page) {
-  const canonical = url(page.path)
+function structuredData() {
   const graph = [
     {
       '@type': 'Person',
       '@id': personId,
       name,
-      url: url('/about/'),
+      url: personId,
       jobTitle: 'Software engineer and AI consultant',
       email: contactEmail,
     },
@@ -85,92 +40,76 @@ function structuredData(page: Page) {
       inLanguage: 'en-US',
     },
     {
-      '@type': page.type ?? 'WebPage',
-      '@id': canonical + '#webpage',
-      url: canonical,
-      name: page.title,
-      description: page.description,
+      '@type': 'FAQPage',
+      '@id': url('/#webpage'),
+      url: homeUrl,
+      name: title,
+      description,
       inLanguage: 'en-US',
       isPartOf: { '@id': siteId },
-      ...(page.label && { breadcrumb: { '@id': canonical + '#breadcrumb' } }),
-      ...(page.path === '/' && { mainEntity: { '@id': primaryServiceId } }),
-      ...(page.type === 'ProfilePage' && { mainEntity: provider }),
-      ...(page.type === 'FAQPage' && {
-        about: services.map(service => ({ '@id': url('/services/#' + service.id) })),
-        mainEntity: questions.map(([question, answer]) => ({
-          '@type': 'Question',
-          name: question,
-          acceptedAnswer: { '@type': 'Answer', text: answer },
-        })),
-      }),
-      ...(page.type === 'CollectionPage' && {
-        hasPart: solutions.map(solution => ({
-          '@type': 'CreativeWork',
-          '@id': url('/solutions/#' + solution.id),
-          url: url('/solutions/#' + solution.id),
-          name: solution.title,
-          description: solution.summary,
-          creator: provider,
-        })),
-      }),
+      about: { '@id': primaryServiceId },
+      mainEntity: questions.map(([question, answer]) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+      hasPart: caseStudies.map(study => ({
+        '@type': 'CreativeWork',
+        '@id': url('/#' + study.id),
+        url: url('/#' + study.id),
+        name: study.title,
+        description: study.summary,
+        creator: provider,
+      })),
     },
-    ...(page.path === '/' ? [{
+    {
       '@type': 'Service',
       '@id': primaryServiceId,
       name: 'AI consulting for small businesses',
-      description: page.description,
-      url: homeUrl,
+      description,
+      url: primaryServiceId,
       provider,
       areaServed,
       availableChannel,
-    }] : []),
-    ...(page.type === 'FAQPage' ? services.map(service => ({
+    },
+    ...services.map(service => ({
       '@type': 'Service',
-      '@id': url('/services/#' + service.id),
-      url: url('/services/#' + service.id),
+      '@id': url('/#' + service.id),
+      url: url('/#' + service.id),
       name: service.title,
-      description: service.details,
+      description: service.summary,
       provider,
       areaServed,
       availableChannel,
-    })) : []),
-    ...(page.label ? [{
-      '@type': 'BreadcrumbList',
-      '@id': canonical + '#breadcrumb',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: homeUrl },
-        { '@type': 'ListItem', position: 2, name: page.label, item: canonical },
-      ],
-    }] : []),
+    })),
   ]
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')
 }
 
-function PageHead({ page }: { page: Page }) {
-  const canonical = url(page.path)
+function PageHead() {
   const image = url('/social-card.png')
   const imageAlt = 'Nate Finck AI Consulting. Practical AI. Real business solutions.'
   return <>
-    <title>{page.title}</title>
-    <meta name="description" content={page.description} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <meta name="robots" content="max-image-preview:large" />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:type" content={page.type === 'ProfilePage' ? 'profile' : 'website'} />
+    <link rel="canonical" href={homeUrl} />
+    <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content="en_US" />
-    <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={page.title} />
-    <meta property="og:description" content={page.description} />
+    <meta property="og:url" content={homeUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={page.title} />
-    <meta name="twitter:description" content={page.description} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     <meta name="twitter:image:alt" content={imageAlt} />
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData(page) }} />
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
   </>
 }
 
@@ -184,21 +123,22 @@ function NotFound() {
   </section>
 }
 
-export function renderPage(template: string, page?: Page) {
-  const Content = page?.component ?? NotFound
-  const head = page
-    ? <PageHead page={page} />
+export function renderPage(template: string, home: boolean) {
+  const head = home
+    ? <PageHead />
     : <><title>Page not found | Nate Finck</title><meta name="robots" content="noindex" /></>
+  const content = home ? <Home /> : <NotFound />
+
   return template
     .replace('<!-- page-head -->', () => renderToStaticMarkup(head))
-    .replace('<!-- page-body -->', () => renderToStaticMarkup(<Layout path={page?.path}><Content /></Layout>))
+    .replace('<!-- page-body -->', () => renderToStaticMarkup(<Layout home={home}>{content}</Layout>))
 }
 
 export function sitemap() {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    ...pages.map(({ path }) => `  <url><loc>${url(path)}</loc></url>`),
+    `  <url><loc>${homeUrl}</loc></url>`,
     '</urlset>',
     '',
   ].join('\n')

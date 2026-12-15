@@ -1,15 +1,36 @@
-const copyButton = document.querySelector<HTMLButtonElement>('#copy-email')
-const address = document.querySelector('#contact-email')?.textContent?.trim()
-const copyStatus = document.querySelector('#copy-status')
+const clipboard = navigator.clipboard
 
-if (copyButton && address && copyStatus && navigator.clipboard?.writeText) {
-  copyButton.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(address)
-      copyStatus.textContent = 'Email address copied.'
-    } catch {
-      copyStatus.textContent = 'Couldn’t copy the email address. You can select and copy it manually.'
+if (clipboard?.writeText) {
+  for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy-target]')) {
+    const target = document.getElementById(button.dataset.copyTarget ?? '')
+    const status = button.closest('[data-copy-group]')?.querySelector('[role="status"]')
+    if (!target || !status) continue
+
+    let reset: number | undefined
+    let copyRequest = 0
+    const clearFeedback = () => {
+      window.clearTimeout(reset)
+      delete button.dataset.copied
+      status.textContent = ''
     }
-  })
-  copyButton.hidden = false
+    if (target instanceof HTMLTextAreaElement) target.addEventListener('input', () => {
+      copyRequest++
+      clearFeedback()
+    })
+    button.addEventListener('click', async () => {
+      clearFeedback()
+      const request = ++copyRequest
+      const text = target instanceof HTMLTextAreaElement ? target.value : target.textContent?.trim()
+      try {
+        await clipboard.writeText(text ?? '')
+        if (request !== copyRequest) return
+        button.dataset.copied = ''
+        status.textContent = target instanceof HTMLTextAreaElement ? 'Message copied.' : 'Email address copied.'
+        reset = window.setTimeout(clearFeedback, 2200)
+      } catch {
+        if (request === copyRequest) status.textContent = 'Couldn’t copy automatically. You can select the text and copy it manually.'
+      }
+    })
+    button.hidden = false
+  }
 }

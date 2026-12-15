@@ -1,13 +1,6 @@
 import type { ReactNode } from 'react'
-import { contactEmail, name } from '../settings'
-import { BrandMark, Icon } from './Icons'
-
-const nav = [
-  ['/', 'Home'],
-  ['/services/', 'Services'],
-  ['/solutions/', 'Applications'],
-  ['/about/', 'About'],
-] as const
+import { name } from '../settings'
+import { BrandMark } from './Icons'
 
 function Brand() {
   return <a className="brand" href="/">
@@ -16,43 +9,17 @@ function Brand() {
   </a>
 }
 
-export function Contact() {
-  return <section id="contact" className="section contact" aria-labelledby="contact-heading">
-    <div className="container contact-inner">
-      <div>
-        <p className="eyebrow">Get in touch</p>
-        <h2 id="contact-heading">Let’s talk about your business.</h2>
-        <p>Not sure where to start with AI? Tell me a little about your business and what you’d like to improve. We’ll figure out what’s possible.</p>
-      </div>
-      <div className="contact-action">
-        <div className="contact-email-row">
-          <a className="button contact-email-link" href={'mailto:' + contactEmail}>
-            <Icon name="mail" />
-            <span id="contact-email">{contactEmail}</span>
-          </a>
-          <button className="copy-button" id="copy-email" type="button" aria-label="Copy email address" hidden>Copy</button>
-        </div>
-        <p className="copy-status" id="copy-status" role="status" />
-      </div>
-    </div>
-  </section>
-}
-
-export function Layout({ path, children }: { path?: string; children: ReactNode }) {
+export function Layout({ children, home }: { children: ReactNode; home: boolean }) {
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
     <header className="site-header">
       <div className="container header-inner">
         <Brand />
-        <nav aria-label="Main navigation">
-          {nav.map(([href, label]) => <a key={href} href={href} aria-current={href === path ? 'page' : undefined}>{label}</a>)}
-        </nav>
-        <a className="button button-outline nav-cta" href="#contact">Let’s Talk</a>
+        <a className="button button-outline nav-cta" href={home ? "#contact" : "/#contact"}>Let’s Talk</a>
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>
       {children}
-      <Contact />
     </main>
     <footer className="site-footer">
       <div className="container">
